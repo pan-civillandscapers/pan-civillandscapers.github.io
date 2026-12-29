@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const pending = appendMessage('Thinking…', 'bot');
 
     try {
-      const response = await fetch('/api/assistant/chat', {
+      const response = await fetch('https://pan-civil-landscapers.vercel.app/api/assistant/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: messages.slice(-10) })
