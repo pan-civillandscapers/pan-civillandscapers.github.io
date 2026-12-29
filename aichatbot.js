@@ -6,10 +6,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const chatBody = document.getElementById('chat-body');
   const chatForm = document.getElementById('chat-form');
   const sendButton = document.getElementById('chat-send-btn');
-  if (!chatWindow || !chatHeader || !chatInput || !chatBody || !chatForm || !sendButton) return;
 
-  const history = [];
-  let busy = false;
+  if (!chatWindow || !chatHeader || !chatInput || !chatBody || !chatForm) return;
+
+  const messages = [];
+  let sending = false;
 
   function appendMessage(message, sender) {
     const item = document.createElement('div');
@@ -17,50 +18,47 @@ document.addEventListener('DOMContentLoaded', () => {
     item.textContent = message;
     chatBody.appendChild(item);
     chatBody.scrollTop = chatBody.scrollHeight;
-  }
-
-  function setMinimized(minimized) {
-    chatWindow.classList.toggle('minimized', minimized);
-    if (closeButton) {
-      closeButton.textContent = minimized ? '+' : '×';
-      closeButton.setAttribute('aria-label', minimized ? 'Expand chat' : 'Minimize chat');
-    }
+    return item;
   }
 
   async function sendMessage(message = chatInput.value) {
     const value = String(message || '').trim();
-    if (!value || busy) return;
+    if (!value || sending) return;
+
+    messages.push({ role: 'user', content: value });
     appendMessage(value, 'user');
-    history.push({ role: 'user', content: value.slice(0, 1500) });
     chatInput.value = '';
-    busy = true;
-    sendButton.disabled = true;
-    sendButton.setAttribute('aria-busy', 'true');
-    sendButton.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i>';
+    sending = true;
+    chatInput.disabled = true;
+    if (sendButton) sendButton.disabled = true;
+
+    const pending = appendMessage('Thinking…', 'bot');
 
     try {
       const response = await fetch('/api/assistant/chat', {
         method: 'POST',
-        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history.slice(-10) })
+        body: JSON.stringify({ messages: messages.slice(-10) })
       });
-      const data = await response.json().catch(() => ({}));
+      const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(data.error || 'The assistant is temporarily unavailable. Please contact our team.');
+        throw new Error(result.error || 'The assistant could not respond. Please try again.');
       }
-      const reply = typeof data.reply === 'string' ? data.reply.trim() : '';
-      if (!reply) throw new Error('The assistant returned an empty response. Please try again.');
-      appendMessage(reply, 'bot');
-      history.push({ role: 'assistant', content: reply.slice(0, 1500) });
+      if (typeof result.reply !== 'string' || !result.reply.trim()) {
+        throw new Error('The assistant returned an empty response. Please try again.');
+      }
+
+      const reply = result.reply.trim();
+      pending.textContent = reply;
+      messages.push({ role: 'assistant', content: reply });
+      chatBody.scrollTop = chatBody.scrollHeight;
     } catch (error) {
-      appendMessage(error.message || 'I could not connect just now. Please use the Contact page or call our team.', 'bot');
-      history.pop();
+      pending.textContent = error.message || 'The assistant is temporarily unavailable. Please try again later.';
+      pending.classList.add('error');
     } finally {
-      busy = false;
-      sendButton.disabled = false;
-      sendButton.removeAttribute('aria-busy');
-      sendButton.innerHTML = '<i class="fas fa-paper-plane" aria-hidden="true"></i>';
+      sending = false;
+      chatInput.disabled = false;
+      if (sendButton) sendButton.disabled = false;
       chatInput.focus();
     }
   }
@@ -69,10 +67,20 @@ document.addEventListener('DOMContentLoaded', () => {
     event.preventDefault();
     sendMessage();
   });
-  chatHeader.addEventListener('click', () => setMinimized(!chatWindow.classList.contains('minimized')));
-  if (closeButton) closeButton.addEventListener('click', event => {
-    event.stopPropagation();
-    setMinimized(!chatWindow.classList.contains('minimized'));
+
+  chatHeader.addEventListener('click', event => {
+    if (closeButton && event.target.closest('#chat-close-btn')) return;
+    chatWindow.classList.toggle('minimized');
+    if (closeButton) closeButton.textContent = chatWindow.classList.contains('minimized') ? '+' : '×';
   });
+
+  if (closeButton) {
+    closeButton.addEventListener('click', event => {
+      event.stopPropagation();
+      chatWindow.classList.toggle('minimized');
+      closeButton.textContent = chatWindow.classList.contains('minimized') ? '+' : '×';
+    });
+  }
+
   window.sendQuickReply = sendMessage;
 });
