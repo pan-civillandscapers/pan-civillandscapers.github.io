@@ -42,6 +42,7 @@
 </style>
   <link rel="manifest" href="/manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
 <div class="pan-civil-sticky-shell">
@@ -80,8 +81,8 @@
 </main>
 <footer class="site-footer"><div class="footer-main"><div><a class="brand brand-footer" href="index.html"><img src="pancivil.png" alt=""><span><strong>PAN-CIVIL</strong><small>LANDSCAPERS</small></span></a><p>Friendly, quality landscaping services. Thoughtful outdoor design, practical construction and dependable care.</p></div><div><h3>Explore</h3><a href="about.html">About us</a><a href="services.html">Our services</a><a href="gallery.html">Project gallery</a></div><div><h3>Get in touch</h3><a href="contact.html">Request a quote</a><a href="mailto:pancivillandscapers@gmail.com">Email the team</a></div><div class="footer-socials"><h3>Follow PAN-CIVIL</h3><div class="footer-social-buttons"><a class="footer-social-link footer-youtube" href="https://www.youtube.com/@Pan-civilLandscapersCompanyLtd" target="_blank" rel="noopener noreferrer" aria-label="Visit PAN-CIVIL on YouTube"><span class="footer-social-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="9" width="42" height="30" rx="9" fill="#ff0033"/><path d="M20 16.5 33 24l-13 7.5z" fill="#fff"/></svg></span><span>YouTube</span></a><a class="footer-social-link footer-tiktok" href="https://www.tiktok.com/@pancivil.landscapers" target="_blank" rel="noopener noreferrer" aria-label="Visit PAN-CIVIL on TikTok"><span class="footer-social-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M29 7h7c.5 5 3.2 8.2 8 9v7c-4-.1-7.5-1.4-10-3.6v13.1c0 7.2-5.8 12.5-13.2 12.5C13.6 45 8 39.6 8 32.5c0-7.4 6.2-13 14-12.5v7.4c-3.7-.9-6.7 1.5-6.7 5 0 2.7 2.1 4.8 4.8 4.8 3 0 5-2.1 5-5.5V7z" fill="#25f4ee" transform="translate(-2 0)"/><path d="M29 7h7c.5 5 3.2 8.2 8 9v7c-4-.1-7.5-1.4-10-3.6v13.1c0 7.2-5.8 12.5-13.2 12.5C13.6 45 8 39.6 8 32.5c0-7.4 6.2-13 14-12.5v7.4c-3.7-.9-6.7 1.5-6.7 5 0 2.7 2.1 4.8 4.8 4.8 3 0 5-2.1 5-5.5V7z" fill="#fe2c55" transform="translate(2 0)"/><path d="M29 7h7c.5 5 3.2 8.2 8 9v7c-4-.1-7.5-1.4-10-3.6v13.1c0 7.2-5.8 12.5-13.2 12.5C13.6 45 8 39.6 8 32.5c0-7.4 6.2-13 14-12.5v7.4c-3.7-.9-6.7 1.5-6.7 5 0 2.7 2.1 4.8 4.8 4.8 3 0 5-2.1 5-5.5V7z" fill="#fff"/></svg></span><span>TikTok</span></a></div></div></div><div class="footer-bottom">© <span id="current-year"></span> PAN-CIVIL LANDSCAPERS COMPANY LIMITED. All rights reserved.</div><div class="site-last-updated" style="max-width:1184px;margin:0 auto;padding:12px 0 4px;color:#91a394;font-size:11px">Last updated: 29 December 2026</div></footer>
 <script src="index.js"></script><script src="chat.js"></script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script>
 <script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(error=>console.error("PAN-CIVIL offline setup failed",error)));}
 let panCivilInstallPrompt=null;
 const panCivilInstallButton=document.getElementById("install-app-button");
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();panCivilInstallPrompt=event;});
